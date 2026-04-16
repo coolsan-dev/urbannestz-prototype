@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>UrbanNestz — Smart Living for Urban Bengaluru</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary":                   "#496550",
+          "on-primary":                "#ffffff",
+          "primary-container":         "#8aa790",
+          "on-primary-container":      "#223d2a",
+          "primary-fixed":             "#cbead0",
+          "primary-fixed-dim":         "#b0ceb5",
+          "on-primary-fixed":          "#062010",
+          "on-primary-fixed-variant":  "#324d39",
+          "secondary":                 "#6a5d46",
+          "on-secondary":              "#ffffff",
+          "secondary-container":       "#f0ddc0",
+          "on-secondary-container":    "#6e614a",
+          "tertiary":                  "#47636c",
+          "on-tertiary":               "#ffffff",
+          "tertiary-container":        "#88a5b0",
+          "on-tertiary-container":     "#1f3b44",
+          "surface":                   "#fcf9f4",
+          "surface-bright":            "#fcf9f4",
+          "surface-dim":               "#dcdad5",
+          "surface-tint":              "#496550",
+          "surface-variant":           "#e5e2dd",
+          "surface-container-lowest":  "#ffffff",
+          "surface-container-low":     "#f6f3ee",
+          "surface-container":         "#f0ede8",
+          "surface-container-high":    "#ebe8e3",
+          "surface-container-highest": "#e5e2dd",
+          "on-surface":                "#1c1c19",
+          "on-surface-variant":        "#424842",
+          "background":                "#fcf9f4",
+          "on-background":             "#1c1c19",
+          "outline":                   "#727972",
+          "outline-variant":           "#c2c8c0",
+          "inverse-surface":           "#31302d",
+          "inverse-on-surface":        "#f3f0eb",
+          "inverse-primary":           "#b0ceb5",
+          "error":                     "#ba1a1a",
+          "error-container":           "#ffdad6",
+          "on-error":                  "#ffffff",
+          "on-error-container":        "#93000a",
+        },
+        borderRadius: {
+          DEFAULT: "0.25rem",
+          lg: "0.5rem",
+          xl: "0.75rem",
+          "2xl": "1rem",
+          "3xl": "1.5rem",
+          full: "9999px",
+        },
+        fontFamily: {
+          headline: ["Manrope"],
+          body: ["Plus Jakarta Sans"],
+          label: ["Plus Jakarta Sans"],
+        },
+      },
+    },
+  };
+</script>
+<style>
+  /* ── Base ── */
+  html { scroll-behavior: smooth; }
+  body { font-family: "Plus Jakarta Sans", sans-serif; }
+  h1, h2, h3, h4 { font-family: "Manrope", sans-serif; }
+
+  .material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  }
+  .icon-filled { font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; }
+
+  /* ── Glass ── */
+  .glass { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+
+  /* ── No-scrollbar ── */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* ── Drawer ── */
+  #drawer-overlay { transition: opacity 0.3s ease; }
+  #drawer { transition: transform 0.35s cubic-bezier(.4,0,.2,1); }
+
+  /* ── Counter animation ── */
+  @keyframes count-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .stat-anim { animation: count-up .6s ease forwards; }
+
+  /* ── Hover underline ── */
+  .nav-link { position: relative; }
+  .nav-link::after {
+    content: ""; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 2px; background: #496550;
+    transition: width .25s ease;
+  }
+  .nav-link:hover::after { width: 100%; }
+
+  /* ── Form success state ── */
+  #form-success { display: none; }
+  #form-success.show { display: flex; }
+
+  /* ── Carousel progress bar ── */
+  .carousel-progress {
+    height: 3px; background: #496550;
+    border-radius: 9999px; transition: width .4s ease;
+  }
+</style>
+</head>
+<body class="bg-background text-on-surface selection:bg-primary-fixed selection:text-on-primary-fixed">
+
+<!-- ════════════════════════════════════════════
+     MOBILE DRAWER OVERLAY
+════════════════════════════════════════════ -->
+<div id="drawer-overlay" class="fixed inset-0 z-[80] bg-on-surface/40 glass opacity-0 pointer-events-none">
+  <aside id="drawer" class="fixed inset-y-0 left-0 z-[90] w-80 p-6 bg-surface rounded-r-2xl h-full shadow-2xl flex flex-col -translate-x-full">
+    <div class="flex justify-between items-center mb-10">
+      <span class="font-headline font-black text-primary text-2xl uppercase tracking-widest">UrbanNestz</span>
+      <button id="drawer-close" aria-label="Close menu" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors">
+        <span class="material-symbols-outlined text-on-surface">close</span>
+      </button>
+    </div>
+
+    <div class="flex-grow overflow-y-auto no-scrollbar divide-y divide-outline-variant/15 space-y-2">
+      <div class="pb-4 space-y-1">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-secondary mb-3">Shop</p>
+        <a href="#portfolio" class="drawer-item flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-surface-container-low transition-colors text-on-surface">
+          <span class="material-symbols-outlined text-primary">weekend</span> Living Room
+        </a>
+        <a href="#portfolio" class="drawer-item flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-surface-container-low transition-colors text-on-surface">
+          <span class="material-symbols-outlined text-primary">bed</span> Bedroom
+        </a>
+        <a href="#portfolio" class="drawer-item flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-surface-container-low transition-colors text-on-surface">
+          <span class="material-symbols-outlined text-primary">cooking</span> Kitchen
+        </a>
+        <a href="#portfolio" class="drawer-item flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-surface-container-low transition-colors text-on-surface">
+          <span class="material-symbols-outlined text-primary">door_sliding</span> Wardrobes
+        </a>
+      </div>
+      <div class="py-4 space-y-1">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-secondary mb-3">Services</p>
+        <a href="#quote-form" class="drawer-item flex items-center gap-4 px-4 py-3 bg-primary text-on-primary rounded-xl transition-colors font-semibold">
+          <span class="material-symbols-outlined">architecture</span> Book Consultation
+        </a>
+        <a href="#about" class="drawer-item flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-surface-container-low transition-colors text-on-surface">
+          <span class="material-symbols-outlined text-primary">info</span> About Us
+        </a>
+      </div>
+    </div>
+
+    <div class="pt-4 border-t border-outline-variant/15">
+      <div class="bg-primary-fixed/40 p-4 rounded-xl">
+        <p class="text-sm font-bold text-on-surface">Member Perks</p>
+        <p class="text-xs text-secondary mt-1">Get 15% off your first project</p>
+        <a href="#quote-form" class="drawer-item mt-3 block w-full bg-primary text-on-primary py-2 rounded-lg text-xs font-bold uppercase text-center">Sign Up Free</a>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- ════════════════════════════════════════════
+     DESKTOP NAV + MOBILE TOP BAR
+════════════════════════════════════════════ -->
+<nav id="top-nav" class="fixed top-0 w-full z-50 bg-surface/80 glass shadow-[0_4px_24px_rgba(28,28,25,0.06)] transition-shadow">
+  <div class="flex justify-between items-center px-6 md:px-8 py-4 max-w-7xl mx-auto">
+
+    <!-- Hamburger (mobile only) -->
+    <button id="drawer-open" aria-label="Open menu" class="md:hidden w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors">
+      <span class="material-symbols-outlined text-primary">menu</span>
+    </button>
+
+    <!-- Logo -->
+    <a href="#" class="text-2xl font-bold tracking-tighter text-primary font-headline hover:opacity-80 transition-opacity">
+      UrbanNestz
+    </a>
+
+    <!-- Desktop links -->
+    <div class="hidden md:flex items-center space-x-8 font-headline font-semibold tracking-tight">
+      <a class="nav-link text-on-surface/70 hover:text-primary transition-colors" href="#portfolio">Kitchens</a>
+      <a class="nav-link text-on-surface/70 hover:text-primary transition-colors" href="#portfolio">Wardrobes</a>
+      <a class="nav-link text-on-surface/70 hover:text-primary transition-colors" href="#portfolio">Living</a>
+      <a class="nav-link text-on-surface/70 hover:text-primary transition-colors" href="#about">About Us</a>
+    </div>
+
+    <!-- CTA -->
+    <a href="#quote-form" class="bg-primary text-on-primary px-5 py-2.5 rounded-xl font-headline font-semibold text-sm transition-all hover:bg-primary/90 hover:shadow-lg hover:-translate-y-0.5 active:scale-95 inline-block">
+      Book Consultation
+    </a>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════════
+     MAIN CONTENT
+════════════════════════════════════════════ -->
+<main class="pt-16">
+
+  <!-- ── HERO ── -->
+  <section class="relative min-h-[90vh] flex items-center px-6 md:px-8 overflow-hidden">
+    <div class="absolute inset-0 z-0">
+      <img
+        class="w-full h-full object-cover brightness-95"
+        src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwd4BhUKDiQ0ZBiMKeb2A83AWuXn69HcMIrQ4WOpUgvksJGQGUgde20YC9siDYP2UcGZuwMheHD1XyU3TRzmMPk_rzRJrVIZCMQUDmcUNIVvRDslq8Wm3hAlEmF-bEW_3Ktjz4xJdy8bY1gl7fVsdf2DpfmJl6yI_6hpdJyW1k7ZgOYdb9jsxhnpojKdLdSWE2v8qqblWfoN3yAobnCfsPj2qBd9e6PXozYW-qhxOgMVXzU7mtjLrHZFykNCMEonJWqRDzotTa9_I"
+        alt="Luxury modern Bengaluru apartment interior"
+      />
+      <div class="absolute inset-0 bg-gradient-to-r from-background/95 via-background/50 to-transparent"></div>
+    </div>
+
+    <div class="relative z-10 max-w-3xl">
+      <span class="text-primary font-headline font-bold tracking-widest uppercase text-xs md:text-sm mb-4 block">Bengaluru's Premier Interior Studio</span>
+      <h1 class="text-5xl md:text-7xl font-headline font-extrabold tracking-tight text-on-surface mb-6 leading-[1.1]">
+        Smart Living for <br/><span class="text-primary">Urban Bengaluru</span>
+      </h1>
+      <p class="text-lg md:text-xl text-on-surface-variant max-w-xl mb-10 leading-relaxed">
+        Redefining modern living with curated designs that maximize space and elevate aesthetics. Tailored interiors for the discerning urban dweller.
+      </p>
+
+      <!-- Stats row -->
+      <div class="flex gap-8 mb-10">
+        <div class="stat-anim">
+          <div class="text-3xl font-headline font-extrabold text-primary" data-count="500">0</div>
+          <div class="text-xs text-on-surface-variant uppercase tracking-widest font-semibold mt-1">Homes Delivered</div>
+        </div>
+        <div class="stat-anim" style="animation-delay:.15s">
+          <div class="text-3xl font-headline font-extrabold text-primary">10yr</div>
+          <div class="text-xs text-on-surface-variant uppercase tracking-widest font-semibold mt-1">Warranty</div>
+        </div>
+        <div class="stat-anim" style="animation-delay:.3s">
+          <div class="text-3xl font-headline font-extrabold text-primary">45d</div>
+          <div class="text-xs text-on-surface-variant uppercase tracking-widest font-semibold mt-1">Delivery</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-4">
+        <a href="#quote-form" class="bg-primary text-on-primary px-8 py-4 rounded-xl font-headline font-bold text-lg hover:shadow-xl hover:bg-primary/90 transition-all active:scale-95 inline-block">
+          Start Your Journey
+        </a>
+        <a href="#portfolio" class="flex items-center gap-2 bg-surface-container-lowest text-primary px-8 py-4 rounded-xl font-headline font-bold text-lg hover:bg-surface-container-low transition-all border border-outline-variant/20 hover:shadow-md active:scale-95">
+          View Lookbook
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TRUST BAND ── -->
+  <section class="bg-surface-container-low py-10 px-6">
+    <div class="max-w-7xl mx-auto text-center">
+      <p class="font-headline font-bold text-on-surface-variant uppercase tracking-[0.2em] text-xs mb-8">
+        Trusted by families in Bengaluru's finest developments
+      </p>
+      <div class="flex flex-wrap justify-center items-center gap-8 md:gap-20 opacity-60 hover:opacity-100 grayscale hover:grayscale-0 transition-all duration-500">
+        <span class="text-2xl md:text-3xl font-extrabold text-on-surface font-headline hover:text-primary cursor-default transition-colors">SOBHA</span>
+        <span class="text-2xl md:text-3xl font-extrabold text-on-surface font-headline hover:text-primary cursor-default transition-colors">PRESTIGE</span>
+        <span class="text-2xl md:text-3xl font-extrabold text-on-surface font-headline hover:text-primary cursor-default transition-colors">BRIGADE</span>
+        <span class="text-2xl md:text-3xl font-extrabold text-on-surface font-headline hover:text-primary cursor-default transition-colors">GODREJ</span>
+        <span class="text-2xl md:text-3xl font-extrabold text-on-surface font-headline hover:text-primary cursor-default transition-colors">PURAVANKARA</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PORTFOLIO ── -->
+  <section class="py-20 md:py-28 px-6 md:px-8 max-w-7xl mx-auto" id="portfolio">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
+      <div class="max-w-xl">
+        <span class="text-primary font-headline font-bold tracking-widest uppercase text-xs md:text-sm mb-4 block">Our Portfolio</span>
+        <h2 class="text-4xl md:text-5xl font-headline font-extrabold text-on-surface tracking-tight">Spaces That Breathe</h2>
+      </div>
+      <p class="text-on-surface-variant max-w-sm">Architectural precision meets artisanal craftsmanship in every corner of your home.</p>
+    </div>
+
+    <!-- Bento grid (desktop: 12-col asymmetric / mobile: stacked) -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8">
+
+      <!-- Modular Kitchens — large -->
+      <div class="md:col-span-7 group cursor-pointer">
+        <div class="relative overflow-hidden rounded-2xl aspect-[16/10] bg-surface-container-high shadow-sm">
+          <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCaUxUFE7V9wNqoPTEX_6D2ykioiY8ToeJALFK4omslGTe_-l3J4coNSL7IWUxNZ9bMqQYilF7nNkQEDLwhmPzveMXToeufOFATNifhRgE_v1zOzLLC35oC10-_zHWpenzmiNOVmjJ5qykSqEdllKEVFjqRG000R4FSYsSKLjHyWxA-wa6y7ODtVafc7Q4W8071giWpMiDwSoujpOCraUEnUAzaEv9TkR-bsuIdV-rZVCQIFo62-KOZ7k9UVc7dS_rqlld25pG5DvU"
+            alt="Modular kitchen with sage green cabinets"/>
+          <div class="absolute bottom-5 right-5">
+            <span class="bg-tertiary-container text-on-tertiary-container px-4 py-1.5 rounded-full text-sm font-bold shadow">Featured</span>
+          </div>
+        </div>
+        <h3 class="mt-5 text-2xl font-headline font-bold text-on-surface group-hover:text-primary transition-colors">Modular Kitchens</h3>
+        <p class="text-on-surface-variant mt-2">Precision engineered systems that transform cooking into an art form.</p>
+      </div>
+
+      <!-- Wardrobes — offset -->
+      <div class="md:col-span-5 group cursor-pointer md:mt-24">
+        <div class="relative overflow-hidden rounded-2xl aspect-square bg-surface-container-high shadow-sm">
+          <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpRT2ImpXRw5hzU0F5GSwe0aexwPm2pAR2e480RgLmMrPNT6EgcwpuOyGC9Lr-Rp8bDIbxxLdZ6EmeAn0mqvAbLkfC1Pw7_g63MH8htHI-1SH-SxgrZZUpTyij5AirtSI7tHacZL-R5nrC5XFnU5xNl7h8Hfeb2reFela1vRpE-Kunsu0LNZYCIiEnsxQVBdlIxF_3Uc_2-SAUm26sojM_uo_EitCUxb73Fw7FqlYXzYJTMEffgUPBb-BvQLZAKi1_-lH1msGv9UU"
+            alt="Space-saving wardrobe with LED lighting"/>
+        </div>
+        <h3 class="mt-5 text-2xl font-headline font-bold text-on-surface group-hover:text-primary transition-colors">Space-saving Wardrobes</h3>
+        <p class="text-on-surface-variant mt-2">Intelligent storage solutions that expand your room's potential.</p>
+      </div>
+
+      <!-- Living — full width -->
+      <div class="md:col-span-12 group cursor-pointer">
+        <div class="relative overflow-hidden rounded-2xl aspect-[21/9] bg-surface-container-high shadow-sm">
+          <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuAFOw2jnG-Hi8SnQVOrZ2GegKje2M9ehyq65PfeeFaAp6EIQtt16klnSr7r8S-2C3q14eT1qLPVGGh3ijQCHpvT5GKpIMRk4X7UF3oN6FHClvR57QGZ8QNS44LFZBs8zKgXlFYmZQ3l0lhzkmEWjLhRPuyvGeN1TuNdUg9qqYDqhJY3bVVUaRQGkjGopZNFY5_gzzoKcYlTQ8iInOfYuSEzVIeA9ZO3pcG6yMW-1wIygDngTzEViBcVVXf40YhKO7ersvGIkExMVHs"
+            alt="Multi-functional living area"/>
+        </div>
+        <div class="mt-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-2xl font-headline font-bold text-on-surface group-hover:text-primary transition-colors">Multi-functional Living</h3>
+            <p class="text-on-surface-variant mt-2">Dynamic spaces that adapt from home office to entertainment lounge seamlessly.</p>
+          </div>
+          <a class="self-start text-primary font-bold border-b-2 border-primary-fixed-dim pb-1 hover:border-primary transition-colors whitespace-nowrap" href="#portfolio">
+            Explore Collections
+          </a>
+        </div>
+      </div>
+
+      <!-- Signature Zones — bento row (from mobile screen) -->
+      <div class="md:col-span-4 group cursor-pointer">
+        <div class="relative h-64 rounded-2xl overflow-hidden">
+          <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRy7Ikegm0VRT0inoUF0DDqDN9ngm6VsH-QZkG1BSktMqqz2eobbshNDfPdDAmWUFuTBk_iT-vt2qCmF4jyrVJNf1MkiYuTQn1Vf1wRj0YExb8lHSUtbDUTpU3dtLevxhdrw5hBMpe3WyWFZF8jytv3I2ehFeRcLWCSs7XIq6k561ES_MOTXQTpdczLWtwOj8lsuzbFciivCKDMkqbp_AAHG4Y8eBfeWSq-RqoahlP1MCpPfLlezal7iaJHHdlHkwsH4Em-PCRq2Y"
+            alt="Sanctuary bedroom"/>
+          <div class="absolute inset-0 bg-gradient-to-t from-on-surface/70 to-transparent flex flex-col justify-end p-6">
+            <h3 class="text-white text-xl font-bold font-headline">The Sanctuary</h3>
+            <p class="text-white/80 text-sm">Bedroom Collection</p>
+          </div>
+        </div>
+      </div>
+      <div class="md:col-span-4 group cursor-pointer md:translate-y-8">
+        <div class="relative h-64 rounded-2xl overflow-hidden">
+          <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuAUEzLoISpCF4MhDwzqTgY4gQH1duEl37gTn59qnyBLGosn-m1ZJZYbf5CwsD3b3rlB4i2CVVMFFljnp8WQ9FvRPXm27-We62KCmaYjDHVYkEwSQLPLn1_virqmN5pqJcoRGcABFPI18c_NAL8zDBehdMnChixQcLj6SzVYp_CSSJzZ7lq1dnxaOK_SyH3UG_9-ygFtON3qLVJ9dTSpEYneEOuUw_Fbunae5k3TLNH5DuvvSFZ3jQopn1VczpP6MopqLMLHihfUREo"
+            alt="Culinary lab kitchen"/>
+          <div class="absolute inset-0 bg-gradient-to-t from-on-surface/70 to-transparent flex flex-col justify-end p-6">
+            <h3 class="text-white text-xl font-bold font-headline">Culinary Lab</h3>
+            <p class="text-white/80 text-sm">Kitchen &amp; Dining</p>
+          </div>
+        </div>
+      </div>
+      <div class="md:col-span-4 group cursor-pointer">
+        <div class="relative h-64 rounded-2xl overflow-hidden">
+          <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuChUT2B7E3Tze2746Eu2z1QYJ-kbPxB68QS2jSdZhLmKXGkavbDcsy_HrWPC6LatvFwl43VCOsWg-KA0VD1AeUiaqH9NYeClEyos8iDD_bjXVIYXudAm4b6DahdblpuQS_bDXFjBPxxZ4dLdENZB9IKmNYA9IaXsH48t2DtNc6DmAm2EM6eDhfvKMHWQPYFqu1cUaPhoKwIzvI-HhrFI7Rm50maU9Qk7vKoGO7lUDes68k1d9txsKmGOM_E"
+            alt="Atrium core living"/>
+          <div class="absolute inset-0 bg-gradient-to-t from-on-surface/70 to-transparent flex flex-col justify-end p-6">
+            <h3 class="text-white text-xl font-bold font-headline">Atrium Core</h3>
+            <p class="text-white/80 text-sm">Living Essentials</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── TESTIMONIALS ── -->
+  <section class="py-20 md:py-28 px-6 md:px-8 bg-surface-container-low">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="text-4xl md:text-5xl font-headline font-extrabold text-center mb-16 tracking-tight">Stories from Our Homes</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+
+        <div class="p-8 bg-surface-container-lowest rounded-2xl shadow-[0_20px_40px_rgba(28,28,25,0.06)] border border-outline-variant/10 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <div class="flex text-primary mb-4">
+            <span class="material-symbols-outlined icon-filled">star</span><span class="material-symbols-outlined icon-filled">star</span><span class="material-symbols-outlined icon-filled">star</span><span class="material-symbols-outlined icon-filled">star</span><span class="material-symbols-outlined icon-filled">star</span>
+          </div>
+          <p class="text-on-surface mb-6 leading-relaxed italic">"UrbanNestz transformed our 3BHK at Brigade Gateway into a sanctuary. The smart kitchen design actually makes us want to cook more!"</p>
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-headline font-bold text-lg">A</div>
+            <div>
+              <div class="font-headline font-bold text-primary">Ananya R.</div>
+              <div class="text-xs text-on-surface-variant">Brigade Gateway, Malleshwaram</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-8 bg-surface-container-lowest rounded-2xl shadow-[0_20px_40px_rgba(28,28,25,0.06)] border border-outline-variant/10 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <div class="flex text-primary mb-4">
+            <span class="material-symbols-outlined icon-filled">star</span><span class="material-symbols-outlined icon-filled">star</span><span class="material-symbols-outlined icon-filled">star</span><span class="material-symbols-outlined icon-filled">star</span><span class="material-symbols-outlined icon-filled">star</span>
+          </div>
+          <p class="text-on-surface mb-6 leading-relaxed italic">"Their attention to detail with the wardrobes at Prestige Falcon City was incredible. Every inch was utilized perfectly for our needs."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-headline font-bold text-lg">V</div>
+            <div>
+              <div class="font-headline font-bold text-primary">Vikram S.</div>
+              <div class="text-xs text-on-surface-variant">Prestige Falcon City, Kanakapura Rd</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-8 bg-surface-container-lowest rounded-2xl shadow-[0_20px_40px_rgba(28,28,25,0.06)] border border-outline-variant/10 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border-l-4 border-l-primary">
+          <div class="flex text-primary mb-4">
+            <span class="material-symbols-outlined icon-filled">star</span><span class="material-symbols-outlined icon-filled">star</span><span class="material-symbols-outlined icon-filled">star</span><span class="material-symbols-outlined icon-filled">star</span><span class="material-symbols-outlined icon-filled">star</span>
+          </div>
+          <p class="text-on-surface mb-6 leading-relaxed italic">"A professional team that understands urban lifestyle. Our Godrej Woods home finally feels complete and truly ours."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-headline font-bold text-lg">P</div>
+            <div>
+              <div class="font-headline font-bold text-primary">Priya &amp; Arjun</div>
+              <div class="text-xs text-on-surface-variant">Godrej Woods, Sarjapur</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CONSULTATION FORM ── -->
+  <section class="py-20 md:py-28 px-6 md:px-8 bg-surface-container" id="quote-form">
+    <div class="max-w-5xl mx-auto flex flex-col md:flex-row gap-14 md:gap-20 items-center">
+
+      <!-- Left copy -->
+      <div class="flex-1">
+        <h2 class="text-4xl font-headline font-extrabold text-on-surface mb-6">Start Your Design Story</h2>
+        <p class="text-on-surface-variant mb-10 text-lg leading-relaxed">
+          Book a free discovery session with our senior designers and see your vision come to life in 3D — at no cost to you.
+        </p>
+        <div class="space-y-5">
+          <div class="flex items-center gap-4 group">
+            <div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed group-hover:scale-110 transition-transform shrink-0">
+              <span class="material-symbols-outlined">verified</span>
+            </div>
+            <div>
+              <span class="font-headline font-bold block">10-Year Warranty</span>
+              <span class="text-sm text-on-surface-variant">On all materials and installation</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 group">
+            <div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed group-hover:scale-110 transition-transform shrink-0">
+              <span class="material-symbols-outlined">schedule</span>
+            </div>
+            <div>
+              <span class="font-headline font-bold block">45-Day Delivery Guarantee</span>
+              <span class="text-sm text-on-surface-variant">Or we cover the delay costs</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 group">
+            <div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed group-hover:scale-110 transition-transform shrink-0">
+              <span class="material-symbols-outlined">workspace_premium</span>
+            </div>
+            <div>
+              <span class="font-headline font-bold block">Award-winning Designers</span>
+              <span class="text-sm text-on-surface-variant">Certified professionals, every project</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form card -->
+      <div class="flex-1 w-full">
+        <div class="bg-surface-container-lowest p-8 md:p-10 rounded-2xl shadow-[0_20px_60px_rgba(28,28,25,0.10)]">
+
+          <!-- Form -->
+          <form id="consultation-form" class="space-y-5" novalidate>
+            <div>
+              <label class="block text-xs font-bold text-on-surface mb-2 font-headline uppercase tracking-wider">Full Name *</label>
+              <input id="field-name" type="text" required placeholder="Your name"
+                class="w-full bg-surface-container-high rounded-lg px-4 py-3 text-on-surface placeholder-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all border border-transparent focus:border-primary/30"/>
+              <p class="error-msg hidden text-xs text-error mt-1">Please enter your name.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-on-surface mb-2 font-headline uppercase tracking-wider">Phone Number *</label>
+              <input id="field-phone" type="tel" required placeholder="+91 98860 00000"
+                class="w-full bg-surface-container-high rounded-lg px-4 py-3 text-on-surface placeholder-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all border border-transparent focus:border-primary/30"/>
+              <p class="error-msg hidden text-xs text-error mt-1">Please enter a valid phone number.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-on-surface mb-2 font-headline uppercase tracking-wider">Apartment Type *</label>
+              <select id="field-apt" required
+                class="w-full bg-surface-container-high rounded-lg px-4 py-3 text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all border border-transparent focus:border-primary/30">
+                <option value="">Select BHK</option>
+                <option>2 BHK</option>
+                <option>3 BHK</option>
+                <option>4 BHK / Penthouse</option>
+                <option>Villa</option>
+              </select>
+              <p class="error-msg hidden text-xs text-error mt-1">Please select your apartment type.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-on-surface mb-2 font-headline uppercase tracking-wider">Interior Goal</label>
+              <select id="field-goal"
+                class="w-full bg-surface-container-high rounded-lg px-4 py-3 text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all border border-transparent focus:border-primary/30">
+                <option value="">Select a goal (optional)</option>
+                <option>Modular Kitchen</option>
+                <option>Wardrobe / Storage</option>
+                <option>Living Room Redesign</option>
+                <option>Full Home Curation</option>
+                <option>WFH Setup</option>
+              </select>
+            </div>
+            <button type="submit"
+              class="w-full bg-primary text-on-primary font-headline font-bold py-4 rounded-xl text-base shadow-lg hover:shadow-primary/30 hover:bg-primary/90 transition-all hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]">
+              Request Design Call
+            </button>
+          </form>
+
+          <!-- Success state -->
+          <div id="form-success" class="hidden flex-col items-center text-center py-8 gap-4">
+            <div class="w-16 h-16 rounded-full bg-primary-fixed flex items-center justify-center">
+              <span class="material-symbols-outlined text-primary text-4xl icon-filled">check_circle</span>
+            </div>
+            <h3 class="text-2xl font-headline font-bold text-on-surface">You're on the list!</h3>
+            <p class="text-on-surface-variant">A senior designer will call you within 2 hours. Check your messages for a confirmation.</p>
+            <button onclick="resetForm()" class="mt-2 text-primary font-bold underline underline-offset-4 text-sm hover:opacity-70 transition-opacity">
+              Submit another enquiry
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ABOUT ── -->
+  <section class="py-20 md:py-28 px-6 md:px-8 max-w-7xl mx-auto" id="about">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center">
+      <div>
+        <span class="text-primary font-headline font-bold tracking-widest uppercase text-xs md:text-sm mb-4 block">About Us</span>
+        <h2 class="text-4xl md:text-5xl font-headline font-extrabold text-on-surface mb-6 leading-tight">
+          Crafting Homes, <br/>Curating Lifestyles
+        </h2>
+        <p class="text-on-surface-variant mb-5 text-lg leading-relaxed">
+          Born in the heart of Bengaluru, UrbanNestz is on a mission to bring high-end design sensibilities to modern apartments. We believe that functional space management doesn't have to compromise on aesthetic beauty.
+        </p>
+        <p class="text-on-surface-variant mb-8 text-lg leading-relaxed">
+          Our team of award-winning designers works with the best-in-class materials to ensure your home isn't just a place to stay — it's a reflection of who you are.
+        </p>
+        <a href="#quote-form" class="inline-flex items-center gap-2 text-primary font-headline font-bold text-lg hover:gap-4 transition-all">
+          Learn about our process <span class="material-symbols-outlined">east</span>
+        </a>
+      </div>
+      <div class="relative">
+        <img
+          class="rounded-2xl shadow-2xl grayscale hover:grayscale-0 transition-all duration-700 w-full"
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuAFOw2jnG-Hi8SnQVOrZ2GegKje2M9ehyq65PfeeFaAp6EIQtt16klnSr7r8S-2C3q14eT1qLPVGGh3ijQCHpvT5GKpIMRk4X7UF3oN6FHClvR57QGZ8QNS44LFZBs8zKgXlFYmZQ3l0lhzkmEWjLhRPuyvGeN1TuNdUg9qqYDqhJY3bVVUaRQGkjGopZNFY5_gzzoKcYlTQ8iInOfYuSEzVIeA9ZO3pcG6yMW-1wIygDngTzEViBcVVXf40YhKO7ersvGIkExMVHs"
+          alt="Our Design Philosophy"
+        />
+        <div class="absolute -bottom-6 -left-6 bg-primary text-on-primary p-6 rounded-2xl shadow-xl hidden md:block">
+          <div class="text-4xl font-headline font-bold mb-1">500+</div>
+          <div class="text-xs uppercase tracking-widest font-bold">Homes Delivered</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ════════════════════════════════════════════
+     FLOATING CHAT BUTTON
+════════════════════════════════════════════ -->
+<div class="fixed bottom-8 right-6 z-50 md:bottom-8 md:right-8">
+  <button id="chat-btn" aria-label="Design Assistant"
+    class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-primary text-on-primary shadow-2xl flex items-center justify-center group relative hover:scale-110 active:scale-95 transition-all">
+    <span class="material-symbols-outlined text-2xl md:text-3xl">chat_bubble</span>
+    <span class="absolute right-full mr-3 bg-on-surface text-surface text-xs md:text-sm font-bold py-2 px-3 rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+      Design Assistant
+    </span>
+  </button>
+</div>
+
+<!-- Chat modal (simple) -->
+<div id="chat-modal" class="hidden fixed bottom-24 right-6 md:right-8 z-50 w-80 bg-surface-container-lowest rounded-2xl shadow-[0_20px_60px_rgba(28,28,25,0.18)] overflow-hidden border border-outline-variant/10">
+  <div class="bg-primary px-5 py-4 flex items-center justify-between">
+    <div>
+      <p class="text-on-primary font-headline font-bold">Design Assistant</p>
+      <p class="text-on-primary/70 text-xs mt-0.5">Online · usually replies instantly</p>
+    </div>
+    <button id="chat-close" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-on-primary/10 transition-colors">
+      <span class="material-symbols-outlined text-on-primary text-xl">close</span>
+    </button>
+  </div>
+  <div class="p-5 space-y-3">
+    <div class="bg-surface-container rounded-xl p-4 text-sm text-on-surface leading-relaxed">
+      👋 Hi! I'm your UrbanNestz design assistant. How can I help you today?
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button onclick="chatReply(this)" class="bg-primary-fixed text-on-primary-fixed text-xs font-semibold px-3 py-1.5 rounded-full hover:bg-primary-fixed-dim transition-colors">Get a quote</button>
+      <button onclick="chatReply(this)" class="bg-primary-fixed text-on-primary-fixed text-xs font-semibold px-3 py-1.5 rounded-full hover:bg-primary-fixed-dim transition-colors">See portfolio</button>
+      <button onclick="chatReply(this)" class="bg-primary-fixed text-on-primary-fixed text-xs font-semibold px-3 py-1.5 rounded-full hover:bg-primary-fixed-dim transition-colors">Book a call</button>
+    </div>
+    <div id="chat-reply-area" class="hidden bg-surface-container-low rounded-xl p-4 text-sm text-on-surface leading-relaxed"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════ -->
+<footer class="bg-surface-container-low pt-16 pb-24 md:pb-8">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-8 px-6 md:px-8 max-w-7xl mx-auto text-sm">
+    <div class="col-span-2 md:col-span-1 space-y-4">
+      <div class="text-xl font-headline font-bold text-primary">UrbanNestz</div>
+      <p class="text-on-surface/60 leading-relaxed">Elevating Bengaluru homes with smart, modular designs that celebrate urban lifestyle and functional elegance.</p>
+      <p class="text-on-surface/60 hover:text-primary transition-colors cursor-pointer">hello@urbannestz.in</p>
+      <p class="text-on-surface/60 hover:text-primary transition-colors cursor-pointer">+91 98860 00000</p>
+    </div>
+    <div>
+      <h4 class="font-headline font-bold text-primary mb-5">Our Studios</h4>
+      <ul class="space-y-3 text-on-surface/60">
+        <li class="hover:text-primary transition-colors cursor-pointer">Indiranagar Experience Center</li>
+        <li class="hover:text-primary transition-colors cursor-pointer">HSR Layout Design Lab</li>
+        <li class="hover:text-primary transition-colors cursor-pointer">Whitefield Gallery</li>
+        <li class="hover:text-primary transition-colors cursor-pointer">Project Gallery</li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="font-headline font-bold text-primary mb-5">Quick Links</h4>
+      <ul class="space-y-3">
+        <li><a href="#" class="text-on-surface/60 hover:text-primary transition-colors">Privacy Policy</a></li>
+        <li><a href="#" class="text-on-surface/60 hover:text-primary transition-colors">Terms of Service</a></li>
+        <li><a href="#" class="text-on-surface/60 hover:text-primary transition-colors">FAQ</a></li>
+        <li><a href="#portfolio" class="text-on-surface/60 hover:text-primary transition-colors">Portfolio</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="font-headline font-bold text-primary mb-5">Follow Us</h4>
+      <div class="flex gap-4 mb-4">
+        <a href="#" aria-label="Instagram" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-all">
+          <span class="material-symbols-outlined text-xl">camera</span>
+        </a>
+        <a href="#" aria-label="LinkedIn" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-all">
+          <span class="material-symbols-outlined text-xl">work</span>
+        </a>
+        <a href="#" aria-label="YouTube" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-all">
+          <span class="material-symbols-outlined text-xl">movie</span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="max-w-7xl mx-auto px-6 md:px-8 pt-10 mt-10 border-t border-outline-variant/10 text-center">
+    <p class="text-on-surface/50 text-sm">© 2026 UrbanNestz Interiors. Smart Living for Urban Bengaluru.</p>
+  </div>
+</footer>
+
+<!-- ════════════════════════════════════════════
+     MOBILE BOTTOM NAV
+════════════════════════════════════════════ -->
+<nav class="fixed bottom-0 left-0 w-full md:hidden flex justify-around items-center px-4 pb-safe pt-3 pb-5 bg-surface/90 glass z-40 border-t border-outline-variant/15">
+  <a href="#" class="flex flex-col items-center gap-0.5 bg-primary text-on-primary rounded-xl py-1.5 px-4 transition-transform active:scale-90">
+    <span class="material-symbols-outlined icon-filled text-xl">home</span>
+    <span class="text-[10px] uppercase tracking-wider font-bold">Home</span>
+  </a>
+  <a href="#portfolio" class="flex flex-col items-center gap-0.5 text-secondary hover:text-primary active:scale-90 transition-all px-4 py-1.5">
+    <span class="material-symbols-outlined text-xl">grid_view</span>
+    <span class="text-[10px] uppercase tracking-wider font-bold">Shop</span>
+  </a>
+  <a href="#quote-form" class="flex flex-col items-center gap-0.5 text-secondary hover:text-primary active:scale-90 transition-all px-4 py-1.5">
+    <span class="material-symbols-outlined text-xl">auto_awesome</span>
+    <span class="text-[10px] uppercase tracking-wider font-bold">Assistant</span>
+  </a>
+  <a href="#about" class="flex flex-col items-center gap-0.5 text-secondary hover:text-primary active:scale-90 transition-all px-4 py-1.5">
+    <span class="material-symbols-outlined text-xl">person</span>
+    <span class="text-[10px] uppercase tracking-wider font-bold">Profile</span>
+  </a>
+</nav>
+
+<!-- ════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+// ── Drawer ──────────────────────────────────
+const overlay  = document.getElementById("drawer-overlay");
+const drawer   = document.getElementById("drawer");
+const openBtn  = document.getElementById("drawer-open");
+const closeBtn = document.getElementById("drawer-close");
+
+function openDrawer() {
+  overlay.classList.remove("opacity-0", "pointer-events-none");
+  overlay.classList.add("opacity-100");
+  drawer.classList.remove("-translate-x-full");
+  document.body.style.overflow = "hidden";
+}
+function closeDrawer() {
+  overlay.classList.add("opacity-0");
+  drawer.classList.add("-translate-x-full");
+  setTimeout(() => { overlay.classList.add("pointer-events-none"); }, 300);
+  document.body.style.overflow = "";
+}
+openBtn.addEventListener("click", openDrawer);
+closeBtn.addEventListener("click", closeDrawer);
+overlay.addEventListener("click", (e) => { if (e.target === overlay) closeDrawer(); });
+document.querySelectorAll(".drawer-item").forEach(el => el.addEventListener("click", closeDrawer));
+
+// ── Sticky nav shadow ─────────────────────
+window.addEventListener("scroll", () => {
+  document.getElementById("top-nav").classList.toggle("shadow-lg", window.scrollY > 20);
+});
+
+// ── Counter animation ─────────────────────
+function animateCounter(el, target, duration = 1200) {
+  const start = performance.now();
+  const update = (now) => {
+    const progress = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.floor(ease * target) + "+";
+    if (progress < 1) requestAnimationFrame(update);
+  };
+  requestAnimationFrame(update);
+}
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const target = parseInt(e.target.dataset.count);
+      if (target) animateCounter(e.target, target);
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll("[data-count]").forEach(el => observer.observe(el));
+
+// ── Form validation ───────────────────────
+const form = document.getElementById("consultation-form");
+const success = document.getElementById("form-success");
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  let valid = true;
+
+  const fields = [
+    { el: document.getElementById("field-name"),  check: v => v.trim().length >= 2 },
+    { el: document.getElementById("field-phone"), check: v => /^[\d\s\+\-\(\)]{8,}$/.test(v.trim()) },
+    { el: document.getElementById("field-apt"),   check: v => v !== "" },
+  ];
+
+  fields.forEach(({ el, check }) => {
+    const msg = el.nextElementSibling;
+    if (!check(el.value)) {
+      el.classList.add("ring-2", "ring-error/40", "border-error/30");
+      msg && msg.classList.remove("hidden");
+      valid = false;
+    } else {
+      el.classList.remove("ring-2", "ring-error/40", "border-error/30");
+      msg && msg.classList.add("hidden");
+    }
+  });
+
+  if (valid) {
+    form.classList.add("hidden");
+    success.classList.remove("hidden");
+    success.classList.add("flex");
+  }
+});
+
+function resetForm() {
+  form.reset();
+  form.classList.remove("hidden");
+  success.classList.add("hidden");
+  success.classList.remove("flex");
+}
+
+// ── Chat widget ───────────────────────────
+const chatBtn   = document.getElementById("chat-btn");
+const chatModal = document.getElementById("chat-modal");
+const chatClose = document.getElementById("chat-close");
+
+chatBtn.addEventListener("click", () => chatModal.classList.toggle("hidden"));
+chatClose.addEventListener("click", () => chatModal.classList.add("hidden"));
+
+const replies = {
+  "Get a quote":  "I'd love to help! Fill out the short form on this page and a designer will call you back within 2 hours 📞",
+  "See portfolio": "Scroll up to our <strong>Spaces That Breathe</strong> section — or tap <em>Shop</em> in the bottom nav for the full gallery 🏠",
+  "Book a call":  "Tap <strong>Book Consultation</strong> in the nav or scroll to <em>Start Your Design Story</em> below — it takes 30 seconds! 📅",
+};
+function chatReply(btn) {
+  const area = document.getElementById("chat-reply-area");
+  area.innerHTML = replies[btn.textContent] || "Let me connect you with a designer right away!";
+  area.classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>
